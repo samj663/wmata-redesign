@@ -127,37 +127,6 @@ async function service_id_today() {
       timeZone: "America/New_York",
       weekday: "short",
     });
-
-    if (day == "Sun") {
-      output = (
-        await sql`select service_id from bus_calendar where sunday = 1 limit 1`
-      )[0].service_id;
-    } else if (day == "Mon") {
-      output = (
-        await sql`select service_id from bus_calendar where monday = 1 limit 1`
-      )[0].service_id;
-    } else if (day == "Tue") {
-      output = (
-        await sql`select service_id from bus_calendar where tuesday = 1 limit 1`
-      )[0].service_id;
-    } else if (day == "Wed") {
-      output = (
-        await sql`select service_id from bus_calendar where wednesday = 1 limit 1`
-      )[0].service_id;
-    } else if (day == "Thu") {
-      output = (
-        await sql`select service_id from bus_calendar where thursday = 1 limit 1`
-      )[0].service_id;
-    } else if (day == "Fri") {
-      output = (
-        await sql`select service_id from bus_calendar where friday = 1 limit 1`
-      )[0].service_id;
-    } else {
-      output = (
-        await sql`select service_id from bus_calendar where saturday = 1 limit 1`
-      )[0].service_id;
-    }
-    service_ids.push(output);
     let date = new Date()
       .toLocaleDateString("af-ZA", {
         timeZone: "America/New_York",
@@ -166,6 +135,39 @@ async function service_id_today() {
         day: "2-digit",
       })
       .replace(/-/g, "");
+    if (day == "Sun") {
+      output = (
+        await sql`select service_id from bus_calendar where sunday = 1 and cast(start_date as int) <= ${date} and cast(end_date as int) >= ${date}`
+      ).values();
+    } else if (day == "Mon") {
+      output = (
+        await sql`select service_id from bus_calendar where monday = 1 and cast(start_date as int) <= ${date} and cast(end_date as int) >= ${date}`
+      ).values();
+    } else if (day == "Tue") {
+      output = (
+        await sql`select service_id from bus_calendar where tuesday = 1 and cast(start_date as int) <= ${date} and cast(end_date as int) >= ${date}`
+      ).values();
+    } else if (day == "Wed") {
+      output = (
+        await sql`select service_id from bus_calendar where wednesday = 1 and cast(start_date as int) <= ${date} and cast(end_date as int) >= ${date}`
+      ).values();
+    } else if (day == "Thu") {
+      output = (
+        await sql`select service_id from bus_calendar where thursday = 1 and cast(start_date as int) <= ${date} and cast(end_date as int) >= ${date}`
+      ).values();
+    } else if (day == "Fri") {
+      output = (
+        await sql`select service_id from bus_calendar where friday = 1 and cast(start_date as int) <= ${date} and cast(end_date as int) >= ${date}`
+      ).values();
+    } else {
+      output = (
+        await sql`select service_id from bus_calendar where saturday = 1 and cast(start_date as int) <= ${date} and cast(end_date as int) >= ${date}`
+      ).values();
+    }
+
+    output.forEach((x:any) => service_ids.push(x.service_id))
+
+  
     let service_addition =
       await sql`select * from bus_calendar_dates where service_date = ${date} and exception_type = 1`;
     let service_deletion =

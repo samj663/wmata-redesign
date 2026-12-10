@@ -60,7 +60,7 @@ export function AlertsOffCanvas() {
   const alertsList = (t: any, index: number) => (
     <div
       className={
-        " d-flex text-center justify-content-center align-items-center m-1"
+        " d-flex text-center justify-content-left align-items-center m-1"
       }
       key={index}
       style={{ borderRadius: "15px" }}
@@ -76,7 +76,7 @@ export function AlertsOffCanvas() {
         {" "}
         {t.line.length === 0 ? "-" : t.line[0]}{" "}
       </div>
-      <p className="d-flex justify-content-center align-items-center m-1 p-2">
+      <p className="d-flex justify-content-left align-items-center text-start m-1 p-2">
         {t.descriptionText}
       </p>
     </div>
