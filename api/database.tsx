@@ -166,16 +166,18 @@ async function service_id_today() {
     }
 
     output.forEach((x:any) => service_ids.push(x.service_id))
-
   
-    let service_addition =
-      await sql`select * from bus_calendar_dates where service_date = ${date} and exception_type = 1`;
-    let service_deletion =
-      await sql`select * from bus_calendar_dates where service_date = ${date} and exception_type = 2`;
+    let service_addition =(
+      await sql`select service_id from bus_calendar_dates where service_date = ${date} and exception_type = 1`
+    ).values();
 
+    let service_deletion =(
+      await sql`select service_id from bus_calendar_dates where service_date = ${date} and exception_type = 2`
+    ).values();
+    
     if (service_deletion.length > 0) {
       service_ids = service_ids.filter((x: any) => {
-        x != service_deletion[0].service_id;
+        !service_deletion.includes(x)
       });
       //console.log("Service deletion: " + service_deletion[0].service_id);
     }
@@ -201,6 +203,7 @@ async function service_id_today() {
     backend.fetch_status.bus_database_status.service_id = service_ids;
     //console.log(`bus calendar service_id=${output}`);
 
+    console.log(service_ids)
     return service_ids;
   } catch (e: any) {
     console.error(e);
