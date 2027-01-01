@@ -168,24 +168,34 @@ async function service_id_today() {
     output.forEach((x:any) => service_ids.push(x.service_id))
   
     let service_addition =(
-      await sql`select service_id from bus_calendar_dates where service_date = ${date} and exception_type = 1`
+      await sql`select service_id from bus_calendar_dates where cast(service_date as int) = ${date} and exception_type = 1`
     ).values();
 
     let service_deletion =(
-      await sql`select service_id from bus_calendar_dates where service_date = ${date} and exception_type = 2`
+      await sql`select service_id from bus_calendar_dates where cast(service_date as int) = ${date} and exception_type = 2`
     ).values();
-    
-    if (service_deletion.length > 0) {
-      service_ids = service_ids.filter((x: any) => {
-        !service_deletion.includes(x)
-      });
-      //console.log("Service deletion: " + service_deletion[0].service_id);
-    }
-    if (service_addition.length > 0) {
-      service_ids.push(service_addition[0].service_id);
-   //   console.log("Service addition: " + service_addition[0].service_id);
-    }
 
+    service_deletion.forEach((x:any) => {
+      service_ids = service_ids.filter((y:any) => x.service_id == y)
+    })
+
+    service_addition.forEach((x:any) => {
+      service_ids.push((x.service_id))
+    })
+    /*
+      service_ids = service_ids.filter((x: any) => {
+        !(service_deletion.values().includes(x))
+      });
+      console.log("Service deletion: " + service_deletion);
+    
+
+      service_addition.forEach((x:any) =>{
+        service_ids.push(x);
+        console.log("Service addition: " + x);
+      }
+      );
+    
+*/
     sql.end();
 
     if (backend.fetch_status.bus_database_status.service_id.length != 0) {
@@ -203,7 +213,7 @@ async function service_id_today() {
     backend.fetch_status.bus_database_status.service_id = service_ids;
     //console.log(`bus calendar service_id=${output}`);
 
-    console.log(service_ids)
+   // console.log(service_ids)
     return service_ids;
   } catch (e: any) {
     console.error(e);
